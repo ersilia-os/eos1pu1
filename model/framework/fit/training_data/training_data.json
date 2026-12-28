@@ -1,0 +1,43 @@
+{
+  "eos_id": "eos1pu1",
+  "slug": "cardiotox-dictrank",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "ml_task": "classification",
+  "status": "extracted",
+  "caveat": "Labels are the FDA's cardiotoxicity concern ranking of marketed drugs, not an assay: less- and most-concern are 1, no-concern is 0. The shipped model was fitted on all 1,020 drugs, so the authors' published test scores are not held-out scores for it.",
+  "licence_note": "The structures and concern classes come from the FDA DICTrank list; the authors standardised them and released the table with their article (CC BY 4.0). Their GitHub repository has no licence file, and their figshare deposit (10.6084/m9.figshare.24312274) states no licence.",
+  "label_origin": "measured",
+  "negatives": "measured",
+  "training_subset": "full",
+  "data_match": "exact",
+  "endpoints": [
+    {
+      "name": "cardiotoxicity_risk",
+      "status": "extracted",
+      "file": "data/cardiotoxicity_risk.csv",
+      "n_rows": 1020,
+      "n_positives": 742,
+      "label_type": "binarised",
+      "label_rule": "1: FDA most-DICT-concern or less-DICT-concern; 0: no-DICT-concern (ambiguous-DICT-concern left out)",
+      "cut_chosen_by": "authors",
+      "n_excluded": 0,
+      "n_dropped": 215,
+      "n_unparseable_smiles": 0,
+      "source": "https://github.com/srijitseal/DICTrank/blob/14a661e05b5e7419c679b0dbb53cc09ac3adf3c7/data/binarised/DICTrank/DICTrank_binarised.csv.gz",
+      "source_key": "columns Standardized_SMILES and DICTrank",
+      "dataset_url": "https://doi.org/10.6084/m9.figshare.24312274",
+      "data_license": "CC-BY-4.0",
+      "data_license_source": "https://doi.org/10.1021/acs.jcim.3c01834",
+      "data_license_basis": "paper-license",
+      "confidence": "high",
+      "evidence": "The shipped checkpoint is the same git blob as 15_LOCAL_IMPLEMENTATION/FINAL_Physicochemical_model.sav in the authors' repository; notebook 14_Predict_ambiguous_compounds/01 (cells 14 to 17) fits and saves it on the 930 training plus 90 test rows; every tree has 1,020 samples at its root; Mordred descriptors of the stored SMILES, passed down the 200 trees with the stored labels, give the saved class counts in 40,117 of 40,124 nodes.",
+      "note": "The SMILES are the ones the authors standardised and protonated, which the model was trained on. The authors left out 99 ambiguous-concern rows and merged repeated structures (1,136 rows to 1,020), labelling a structure 1 if any of its records had concern; 11 structures had both no-concern and concern records. The hyperparameters were chosen on the 930-row training split, then the forest was refitted on all 1,020 rows. The 0.641338 threshold is from 5-fold cross-validation on the same rows."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
